@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 歲末冬戀・日本七五三家族紀念之旅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #FFFCF6;
+      --card: #FFFFFF;
+      --ink: #3E3A39;
+      --yellow: #F6D27A;
+      --gold-dark: #8C5D00;
+      --coral: #F2A497;
+      --water: #A8D3E6;
+      --bamboo: #B9DAA5;
+      --lavender: #DED2ED;
+      --apricot: #F4C7AA;
+      --red-now: #A33C32;
+      --border: 3px solid #3E3A39;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 4px 4px 0 #3E3A39;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Huninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .site-header {
+      max-width: 1280px;
+      margin: 16px auto 12px;
+      padding: 0 16px;
+    }
+    .header-card {
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1 1 380px;
+    }
+    .brand-svg-wrap {
+      flex-shrink: 0;
+    }
+    .brand-train {
+      animation: trainSlide 4s ease-in-out infinite;
+    }
+    @keyframes trainSlide {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(3px); }
+    }
+    .trip-title {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+    .trip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+    .meta-pill {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .budget-toggle {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .budget-toggle:hover { background: var(--yellow); }
+
+    /* Nav Tabs */
+    .main-nav {
+      max-width: 1280px;
+      margin: 0 auto 16px;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-tab {
+      background: var(--card);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .nav-tab:hover { transform: translateY(-1px); }
+    .nav-tab.active {
+      background: var(--bamboo);
+      font-weight: 700;
+    }
+
+    /* Container */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 96px;
+    }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* Overview Page */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .panel-box {
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 18px;
+      border-bottom: var(--border);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-head.yellow { background: var(--yellow); }
+    .panel-head.water { background: var(--water); }
+    .panel-head.coral { background: var(--coral); }
+    .panel-head.bamboo { background: var(--bamboo); }
+    .panel-head.lavender { background: var(--lavender); }
+    .panel-head.apricot { background: var(--apricot); }
+    .panel-body { padding: 16px 18px; }
+
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.85rem; opacity: 0.8; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.clean-table th, table.clean-table td {
+      border-bottom: 2px dashed rgba(62,58,57,0.22);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.clean-table th {
+      background: var(--bg);
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    .table-scroll { overflow-x: auto; }
+    .badge {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .badge-washer { background: var(--bamboo); }
+    .badge-no { background: var(--bg); opacity: 0.85; }
+    .badge-lock { background: var(--coral); }
+    .badge-snow { background: var(--water); }
+    .badge-est { background: var(--yellow); }
+
+    .jump-btn {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .jump-btn:hover { background: var(--yellow); }
+
+    .safety-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .safety-list li { margin-bottom: 8px; }
+
+    /* Workspace (Planner) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 42% 58%;
+      gap: 16px;
+      align-items: start;
+    }
+    .mappanel, .calendarpanel, .routepanel {
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .mapheading {
+      background: var(--water);
+      padding: 12px 16px;
+      border-bottom: var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mapheading h2 { margin: 0; font-size: 1.05rem; }
+    .map-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .map-btn {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .map-btn.active {
+      background: color-mix(in srgb, #A8D3E6 75%, #000 25%);
+      color: #fff;
+    }
+    #mapContainer {
+      height: 410px;
+      width: 100%;
+      background: #eef3f5;
+    }
+    .map-footer {
+      padding: 10px 14px;
+      border-top: 2px solid var(--ink);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .gmaps-link {
+      background: var(--bamboo);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.85rem;
+    }
+    .routepanel { margin-top: 14px; }
+    .routepanel .panel-head { cursor: pointer; }
+    .route-list { padding: 12px 16px; }
+    .route-list.collapsed { display: none; }
+    .route-item {
+      border-left: 5px solid var(--bamboo);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    /* Calendar Toolbar */
+    .paneltoolbar {
+      background: var(--yellow);
+      padding: 12px 16px;
+      border-bottom: var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .toolbar-left h2 { margin: 0; font-size: 1.1rem; }
+    .month-label { font-size: 0.9rem; opacity: 0.85; }
+    .calendar-viewtoggle {
+      display: inline-flex;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .view-btn.active {
+      background: var(--gold-dark);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Dates strip with sliding SVG */
+    .timeline-dates-wrap {
+      position: relative;
+      padding: 36px 10px 10px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--bg);
+      overflow-x: auto;
+    }
+    .dates-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(11, minmax(48px, 1fr));
+      gap: 4px;
+      min-width: 560px;
+    }
+    .sliding-mascot {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      width: 40px;
+      height: 30px;
+      transform: translateX(0);
+      transition: transform 550ms cubic-bezier(.3,.1,.25,1);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .sliding-mascot.hop {
+      animation: mascotHop 550ms cubic-bezier(.3,.1,.25,1);
+    }
+    @keyframes mascotHop {
+      0%, 100% { margin-top: 0; }
+      45% { margin-top: -4px; }
+    }
+    .date-chip {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 2px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+    .date-chip.active {
+      background: var(--bamboo);
+      font-weight: 700;
+      animation: dateBounce 320ms ease-out;
+    }
+    @keyframes dateBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-3px) scale(1.12); }
+    }
+
+    /* Day Intro */
+    .timeline-intro {
+      padding: 12px 16px;
+      border-bottom: 2px dashed rgba(62,58,57,0.25);
+      background: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .day-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .day-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; }
+
+    /* Single Day Timeline */
+    .timeline-list {
+      padding: 14px 16px;
+      max-height: 62vh;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    .timeline-card {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-left-width: 7px;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      transition: transform 160ms ease-out, opacity 160ms ease-out;
+      cursor: pointer;
+    }
+    .timeline-card.cat-spot { border-left-color: var(--yellow); }
+    .timeline-card.cat-food { border-left-color: var(--coral); }
+    .timeline-card.cat-stay { border-left-color: var(--water); }
+    .timeline-card.cat-move { border-left-color: var(--bamboo); }
+    .timeline-card:hover { transform: scale(1.015); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+    .card-time { font-weight: 700; }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 2px 0; }
+    .card-desc { font-size: 0.88rem; margin: 2px 0 0; opacity: 0.92; }
+
+    /* Week Overview Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .week-col {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .week-col.active { background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+    .week-col-head { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+    .week-mini-item {
+      font-size: 0.78rem;
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      border-left: 4px solid var(--ink);
+      background: #fff;
+    }
+    .week-mini-item.cat-spot { border-left-color: var(--yellow); }
+    .week-mini-item.cat-food { border-left-color: var(--coral); }
+    .week-mini-item.cat-stay { border-left-color: var(--water); }
+    .week-mini-item.cat-move { border-left-color: var(--bamboo); }
+
+    /* Expenses Page */
+    .expenses-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    .pie-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .legend-list {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      background: var(--bg);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      margin-right: 6px;
+    }
+
+    /* Packing Page */
+    .packing-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: #fff;
+      min-width: 220px;
+    }
+    .progress-bar-wrap {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      width: 220px;
+    }
+    .progress-bar-fill {
+      background: var(--bamboo);
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .packing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .pack-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(62,58,57,0.22);
+      font-size: 0.9rem;
+    }
+    .pack-item:last-child { border-bottom: none; }
+    .pack-item.done span { text-decoration: line-through; opacity: 0.6; }
+
+    /* Floating Tool Menu */
+    .fab-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #fff;
+      border: var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 8px;
+      min-width: 190px;
+    }
+    .fab-menu.open { display: flex; }
+    .fab-menu button {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .fab-menu button:hover { background: var(--yellow); }
+    .fab-btn {
+      background: var(--bamboo);
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.35rem;
+      transition: transform 160ms ease;
+    }
+    .fab-btn.open { transform: rotate(180deg); }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+      z-index: 1000;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .expenses-grid { grid-template-columns: 1fr; }
+      .packing-grid { grid-template-columns: repeat(2, 1fr); }
+      .col-8, .col-6, .col-4 { grid-column: span 12; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .packing-grid { grid-template-columns: 1fr; }
+      .legend-list { grid-template-columns: 1fr; }
+      #mapContainer { height: 300px; }
+      .trip-title { font-size: 1.15rem; }
+      .timeline-list { max-height: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand-train, .date-chip.active, .sliding-mascot.hop { animation: none !important; }
+      .sliding-mascot, .timeline-card, .fab-btn, .toast { transition: none !important; }
+      .timeline-list { scroll-behavior: auto; }
+    }
+
+    @media print {
+      .fab-wrap, .main-nav, .budget-toggle { display: none !important; }
+      .page-section { display: block !important; page-break-after: always; }
+      body { background: #fff; }
+      .panel-box, .header-card, .mappanel, .calendarpanel { box-shadow: none; }
+    }
+
+    /* Timeline Card with Image */
+    .timeline-card-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .timeline-card-content { flex: 1; min-width: 0; }
+    .spot-thumb {
+      width: 92px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+      background: #f3efe6;
+    }
+    @media (max-width: 600px) {
+      .spot-thumb { width: 74px; height: 56px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-card">
+      <div class="brand-block">
+        <div class="brand-svg-wrap" aria-label="七五三日本旅行品牌插圖">
+          <svg width="200" height="53" viewBox="0 0 251 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="54" width="243" height="8" rx="4" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 54V28L34 18L50 28V54H18Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M12 28L34 12L56 28H12Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="29" y="38" width="10" height="16" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5"/>
+            <g class="brand-train">
+              <rect x="70" y="34" width="46" height="20" rx="6" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3"/>
+              <path d="M116 34H132C140 34 146 42 146 50V54H116V34Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="78" y="40" width="10" height="7" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
+              <rect x="93" y="40" width="10" height="7" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
+              <rect x="108" y="40" width="10" height="7" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
+              <line x1="72" y1="50" x2="144" y2="50" stroke="#F6D27A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="84" cy="56" r="4" fill="#3E3A39"/>
+              <circle cx="130" cy="56" r="4" fill="#3E3A39"/>
+            </g>
+            <circle cx="182" cy="30" r="18" fill="none" stroke="#3E3A39" stroke-width="3"/>
+            <path d="M168 54L182 30L196 54" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="182" cy="12" r="4" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/>
+            <circle cx="200" cy="30" r="4" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/>
+            <circle cx="164" cy="30" r="4" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
+            <path d="M214 54L224 22L234 54" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M220 34L224 22L228 34H220Z" fill="#A8D3E6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="trip-title" id="tripTitle">2026 歲末冬戀・日本七五三家族紀念之旅</h1>
+          <div class="trip-meta">
+            <span class="meta-pill">📍 京都・丹後・琵琶湖・高山・名古屋</span>
+            <span class="meta-pill">🗓️ 2026/12/19–12/29（11天10夜）</span>
+            <span class="meta-pill" id="spotCountPill">📌 共 0 個項目</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="budget-toggle" id="budgetToggleBtn" aria-label="切換顯示總花費">
+          <span id="eyeIcon">👁️</span>
+          <span id="budgetSummaryText">總花費已隱藏</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="主導覽">
+    <button class="nav-tab active" data-tab="overview">🏠 首頁總覽</button>
+    <button class="nav-tab" data-tab="planner">🗺️ 行程規劃</button>
+    <button class="nav-tab" data-tab="expenses">💰 費用總覽</button>
+    <button class="nav-tab" data-tab="packing">🧳 攜帶用品</button>
+  </nav>
+
+  <main class="page-wrap">
+
+    <!-- 1. 首頁總覽 -->
+    <section id="overview" class="page-section active">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">去程航班（星宇航空）</div>
+          <div class="kpi-val">JX822｜12/19 09:20–12:50</div>
+          <div style="font-size:0.82rem;">TPE 台北 → KIX 關西</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">回程航班（星宇航空）</div>
+          <div class="kpi-val">JX839｜12/29 19:40–22:15</div>
+          <div style="font-size:0.82rem;">NGO 名古屋 → TPE 台北</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">自駕區間（ORIX）</div>
+          <div class="kpi-val">12/23 11:00 – 12/27 18:30</div>
+          <div style="font-size:0.82rem;">京都南取車 → 名古屋笹島還車</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">核心拍攝主題日</div>
+          <div class="kpi-val">12/22（二）七五三攝影</div>
+          <div style="font-size:0.82rem;">井上吳服店・下鴨神社・舊三井家・鴨川</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <!-- 11天行程總覽 -->
+        <div class="panel-box col-12">
+          <div class="panel-head yellow">
+            <span>📅 11 天行程一覽表（點擊跳轉單日時間軸）</span>
+            <span style="font-size:0.85rem;font-weight:400;">含早餐／午晚餐預留與天氣參考</span>
+          </div>
+          <div class="panel-body table-scroll">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>天數 / 日期</th>
+                  <th>地區</th>
+                  <th>當日主題與主要景點</th>
+                  <th>交通方式</th>
+                  <th>預估氣溫</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="overviewDaysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 住宿與洗衣機分布總表（完整渲染） -->
+        <div class="panel-box col-12">
+          <div class="panel-head water">
+            <span>🏨 住宿與洗衣機分布總表（12/19–12/29）</span>
+            <span style="font-size:0.85rem;font-weight:400;">已同步 Wanderlog 最新註記</span>
+          </div>
+          <div class="panel-body table-scroll">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>日期區間</th>
+                  <th>住宿名稱</th>
+                  <th>所在區域</th>
+                  <th>洗衣機註記</th>
+                  <th>實務建議與備註</th>
+                </tr>
+              </thead>
+              <tbody id="stayTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 安全與雪地穿搭 -->
+        <div class="panel-box col-6">
+          <div class="panel-head coral">
+            <span>⚠️ 安全與行程注意事項</span>
+          </div>
+          <div class="panel-body">
+            <ul class="safety-list">
+              <li><strong>雪季自駕（12/23–12/27）：</strong>確認租車配備雪胎（スタッドレスタイヤ）、完整保險及台灣駕照正本＋日文譯本。山區與湖畔路段盡量於日落前抵達，避免夜間行駛黑冰路面。</li>
+              <li><strong>七五三當日（12/22）：</strong>以孩子的體力與情緒為最高優先，已納保險配套，若遇惡劣天氣依約順延。隨身備不沾手小零食、吸管水壺與毛絨拖鞋方便轉場放鬆。</li>
+              <li><strong>營運異動確認：</strong>12/24 琵琶湖 Valley 纜車與景觀台目前於分享頁標示為暫停營運，出發前請再次查詢官方公告。</li>
+              <li><strong>冬季日落與防寒：</strong>12 月日本約 16:30–17:00 天黑，戶外景點建議安排於白天；室內外溫差大，留意保濕與口罩。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel-box col-6">
+          <div class="panel-head bamboo">
+            <span>❄️ 降雪機率與冬季穿搭指南</span>
+          </div>
+          <div class="panel-body">
+            <ul class="safety-list">
+              <li><strong>最可能遇雪時段：</strong><span class="badge badge-snow">12/25 傍晚</span> 飛驒高山、<span class="badge badge-snow">12/26</span> 高山老街與白川鄉合掌村、<span class="badge badge-snow">12/27</span> 郡上沿線。12/23–12/24 伊根與琵琶湖則以濕冷海風為主。</li>
+              <li><strong>洋蔥式穿搭：</strong>排汗發熱衣＋針織/刷毛中層＋<strong>防風防水羽絨外套</strong>（避免一般吸雪毛呢大衣）。</li>
+              <li><strong>腳部與配件：</strong>高山／白川鄉必備<strong>防水防滑雪靴</strong>；天守閣或神社脫鞋處請穿厚襪。配件建議毛帽、<strong>防水手套</strong>、圍巾與貼式暖暖包。</li>
+              <li><strong>和服日內搭（12/22）：</strong>選擇大領口（不露邊）發熱衣與保暖褲襪，暖暖包避開腰帶緊勒處。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 行程規劃（左地圖、右行事曆） -->
+    <section id="planner" class="page-section">
+      <div class="workspace">
+        <!-- Left: Map & Route Details -->
+        <div>
+          <div class="mappanel">
+            <div class="mapheading">
+              <h2>📍 路線與地標地圖</h2>
+              <div class="map-actions">
+                <button class="map-btn active" id="previewroute">路徑預覽</button>
+                <button class="map-btn" id="fit">整天概覽</button>
+              </div>
+            </div>
+            <div id="mapContainer"></div>
+            <div class="map-footer">
+              <span id="mapStatusText">顯示當日路線與地標</span>
+              <a id="gmapsExternalLink" class="gmaps-link" href="#" target="_blank" rel="noopener">在 Google Maps 開啟當日路線 ↗</a>
+            </div>
+          </div>
+
+          <div class="routepanel">
+            <div class="panel-head coral" id="routeToggleHead">
+              <span>🚆 當日交通明細（點此收合／展開）</span>
+              <span id="routeToggleIcon">▾</span>
+            </div>
+            <div class="route-list" id="routeListBody"></div>
+          </div>
+        </div>
+
+        <!-- Right: Calendar -->
+        <div class="calendarpanel">
+          <div class="paneltoolbar">
+            <div class="toolbar-left">
+              <h2>行事曆</h2>
+              <span class="month-label">2026 年 12 月</span>
+            </div>
+            <div class="calendar-viewtoggle">
+              <button class="view-btn active" data-view="day">單日時間軸</button>
+              <button class="view-btn" data-view="week">週總覽</button>
+            </div>
+          </div>
+
+          <div class="timeline-dates-wrap">
+            <div class="dates-track" id="datesTrack">
+              <div class="sliding-mascot" id="slidingMascot" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="timeline-intro" id="timelineIntro"></div>
+
+          <div id="dayViewWrap" class="timeline-list"></div>
+          <div id="weekViewWrap" class="week-grid" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 費用總覽 -->
+    <section id="expenses" class="page-section expensespage">
+      <div class="expenses-grid">
+        <div class="panel-box">
+          <div class="panel-head bamboo">
+            <span>💰 費用明細與幣別換算（唯讀分享版）</span>
+            <span style="font-size:0.84rem;font-weight:400;">預設匯率：1 JPY ≈ 0.215 TWD</span>
+          </div>
+          <div class="panel-body table-scroll">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>類別</th>
+                  <th>項目</th>
+                  <th>原幣金額（JPY）</th>
+                  <th>換算台幣（TWD）</th>
+                  <th>狀態</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head yellow">
+            <span>📊 支出組成圓餅圖</span>
+          </div>
+          <div class="panel-body">
+            <div class="pie-wrap">
+              <svg id="expensePie" width="220" height="220" viewBox="-110 -110 220 220" aria-label="支出組成圓餅圖"></svg>
+              <div class="legend-list" id="expenseLegend"></div>
+            </div>
+            <div style="margin-top:14px;padding:10px 12px;background:var(--bg);border:2px solid var(--ink);border-radius:12px;font-size:0.88rem;">
+              <strong>合計（已估＋待補估算）：</strong>
+              <span id="expenseTotalJpy">¥0</span> ／ 約 <strong id="expenseTotalTwd">NT$0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 攜帶用品 -->
+    <section id="packing" class="page-section packingpage">
+      <div class="packing-toolbar">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="packSearch" class="search-input" placeholder="搜尋用品名稱…" />
+          <select id="packFilter" class="search-input" style="min-width:140px;">
+            <option value="all">顯示全部</option>
+            <option value="todo">尚未完成</option>
+            <option value="done">已打勾</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="packProgressText" style="font-size:0.9rem;">已完成 0 / 0</span>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="packProgressBar"></div></div>
+        </div>
+      </div>
+      <div class="packing-grid" id="packingGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Tool Button -->
+  <div class="fab-wrap">
+    <div class="fab-menu" id="fabMenu">
+      <button id="exportIcsBtn">📅 下載 .ICS 行事曆</button>
+      <button id="copyShareBtn">🔗 複製行程摘要</button>
+      <button id="printBtn">🖨️ 列印／存成 PDF</button>
+    </div>
+    <button class="fab-btn" id="fabBtn" aria-label="開啟工具選單">☰</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const JPY_TO_TWD = 0.215;
+
+    const STAYS = [
+      { range: "12/19–12/23", name: "The Chapter Kyoto, a Tribute Portfolio Hotel", region: "京都市區", hasWasher: true, note: "12/22 七五三拍攝後可安排第一波清洗（連泊4晚）" },
+      { range: "12/23–12/24", name: "Yosaso Waterfront Inn", region: "宮津・伊根", hasWasher: false, note: "一泊二食海景旅館；海邊濕氣重建議晾乾為主" },
+      { range: "12/24–12/25", name: "Lake Biwa Marriott Hotel", region: "滋賀・琵琶湖", hasWasher: true, note: "第二波貼身衣物與襪子補給洗" },
+      { range: "12/25–12/26", name: "Hidatei Hanaougi（飛驒亭 花扇）", region: "岐阜・飛驒高山", hasWasher: false, note: "一泊二食溫泉旅館（美肌溫泉與飛驒牛會席）" },
+      { range: "12/26–12/27", name: "Fairfield by Marriott Gifu Gujo", region: "岐阜・郡上", hasWasher: true, note: "雪地行程後清洗與烘乾，避免濕衣帶進名古屋" },
+      { range: "12/27–12/29", name: "TIAD, Autograph Collection", region: "名古屋（榮）", hasWasher: false, note: "還車後市區連泊 2 晚，近久屋大通公園" }
+    ];
+
+    const MASCOT_SVGS = {
+      plane: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M5 17L16 14L27 6L30 8L23 15L34 15L36 18L22 19L16 25L13 24L16 18L8 19L5 17Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><line x1="3" y1="23" x2="10" y2="23" stroke="#A8D3E6" stroke-width="2" stroke-linecap="round"/></svg>`,
+      temple: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M7 13H33M11 18H29M14 13V26M26 13V26" stroke="#3E3A39" stroke-width="1.7" stroke-linecap="round"/><path d="M6 12C12 9 28 9 34 12" stroke="#F2A497" stroke-width="3" stroke-linecap="round"/></svg>`,
+      bamboo: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><rect x="11" y="5" width="4" height="20" rx="2" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.7"/><rect x="24" y="4" width="4" height="21" rx="2" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.7"/><circle cx="20" cy="18" r="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.7"/></svg>`,
+      kimono: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M14 6L20 11L26 6L31 12L27 16L25 25H15L13 16L9 12L14 6Z" fill="#F2A497" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><rect x="15" y="15" width="10" height="4" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.5"/></svg>`,
+      car: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M7 18L11 11H27L32 18H34V22H6V18H7Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><circle cx="13" cy="22" r="3" fill="#3E3A39"/><circle cx="27" cy="22" r="3" fill="#3E3A39"/></svg>`,
+      lake: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M4 22C8 19 14 25 20 22C26 19 32 25 36 22" stroke="#A8D3E6" stroke-width="2.5" stroke-linecap="round"/><path d="M13 11H27M16 14H24M17 11V21M23 11V21" stroke="#F2A497" stroke-width="2" stroke-linecap="round"/></svg>`,
+      onsen: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><ellipse cx="20" cy="21" rx="13" ry="5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.7"/><path d="M15 14C13 11 17 9 15 6M20 14C18 11 22 9 20 6M25 14C23 11 27 9 25 6" stroke="#F2A497" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      snowhouse: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M7 24L20 7L33 24H7Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><rect x="17" y="17" width="6" height="7" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.5"/></svg>`,
+      castle: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><rect x="11" y="18" width="18" height="8" fill="#FFFFFF" stroke="#3E3A39" stroke-width="1.7"/><path d="M9 18L20 11L31 18H9Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 11L20 5L26 11H14Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+      city: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><rect x="7" y="12" width="8" height="14" fill="#FFFFFF" stroke="#3E3A39" stroke-width="1.7"/><rect x="17" y="6" width="9" height="20" fill="#A8D3E6" stroke="#3E3A39" stroke-width="1.7"/><rect x="28" y="14" width="6" height="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="1.7"/></svg>`,
+      skate: `<svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M12 8H18V17L28 20V23H11L12 8Z" fill="#FFFFFF" stroke="#3E3A39" stroke-width="1.7" stroke-linejoin="round"/><line x1="9" y1="26" x2="31" y2="26" stroke="#A8D3E6" stroke-width="2.5" stroke-linecap="round"/></svg>`
+    };
+
+    const TRIP_DAYS = [
+      {
+        day: 1, date: "2026-12-19", label: "12/19", weekday: "六",
+        region: "關西機場 → 京都市區", theme: "抵達關西・和服試裝",
+        weather: "3°C～10°C（早晚涼）", transport: "星宇 JX822 → JR HARUKA 特急",
+        mascot: "plane", stay: "The Chapter Kyoto（有洗衣機）",
+        routeNotes: [
+          "06:20 送機前往桃園機場 → 搭乘星宇航空 JX822（09:20–12:50）抵達關西國際機場。",
+          "關西機場搭乘 JR HARUKA 特急直達京都站，再轉市區交通赴 The Chapter Kyoto 放行李。",
+          "傍晚步行或搭短程計程車前往井上吳服店試衣。"
+        ],
+        items: [
+          { time: "09:20", dur: "3h30m", cat: "move", title: "星宇 JX822 桃園 → 關西機場", desc: "航班 09:20 起飛，12:50 抵達 KIX", lat: 34.432, lng: 135.230, lock: true },
+          { time: "14:00", dur: "1h20m", cat: "move", title: "JR HARUKA 特急 → 京都站", desc: "直達京都，省去轉乘搬行李", lat: 34.985, lng: 135.758 },
+          { time: "15:40", dur: "30m", cat: "stay", title: "Check-in｜The Chapter Kyoto", desc: "連泊 4 晚・有洗衣機・館內有大浴場", lat: 35.012, lng: 135.768 },
+          { time: "16:30", dur: "1h00m", cat: "spot", title: "井上吳服店（試衣準備）", desc: "確認 12/22 七五三和服款式、尺寸與配件", lat: 35.018, lng: 135.764 },
+          { time: "18:30", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "建議京都站或三條河原町周邊暖胃料理", lat: 35.008, lng: 135.768 }
+        ]
+      },
+      {
+        day: 2, date: "2026-12-20", label: "12/20", weekday: "日",
+        region: "京都（東山・伏見・梅小路）", theme: "古寺參拜 × 親子鐵道館",
+        weather: "2°C～9°C（山坡偏冷）", transport: "地鐵／京阪電車／巴士或計程車",
+        mascot: "temple", stay: "The Chapter Kyoto（有洗衣機）",
+        routeNotes: [
+          "飯店出發前往東山清水寺（建議早點出發避開人潮）。",
+          "清水寺 → 伏見稻荷大社（電車／短程計程車約 15–20 分）。",
+          "伏見稻荷 → 京都鐵道博物館（計程車或 JR 約 15–20 分）。"
+        ],
+        items: [
+          { time: "08:00", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "The Chapter Kyoto 享用早餐", lat: 35.012, lng: 135.768 },
+          { time: "09:30", dur: "2h00m", cat: "spot", title: "清水寺", desc: "世界遺產清水舞台、音羽瀑布與二三年坂", lat: 34.9949, lng: 135.7850 },
+          { time: "12:00", dur: "1h15m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "東山或伏見周邊彈性用餐", lat: 34.980, lng: 135.775 },
+          { time: "13:30", dur: "1h30m", cat: "spot", title: "伏見稻荷大社", desc: "千本鳥居光影隧道，帶孩子走到奧社奉拜所折返", lat: 34.9671, lng: 135.7727 },
+          { time: "15:15", dur: "2h00m", cat: "spot", title: "京都鐵道博物館", desc: "50 輛以上實車展示、扇形車庫與室內放電區", lat: 34.9869, lng: 135.7429 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "梅小路或京都站周邊晚餐", lat: 34.986, lng: 135.758 }
+        ]
+      },
+      {
+        day: 3, date: "2026-12-21", label: "12/21", weekday: "一",
+        region: "京都（嵐山・洛北）", theme: "嵐山秘境 × 金閣映輝",
+        weather: "2°C～8°C（河谷風大）", transport: "JR/阪急/嵐電＋巴士/計程車",
+        mascot: "bamboo", stay: "The Chapter Kyoto（有洗衣機）",
+        routeNotes: [
+          "飯店 → 嵐山（JR 嵯峨野線或計程車）。",
+          "嵐山 → 金閣寺（嵐電轉乘或計程車約 15–20 分）。"
+        ],
+        items: [
+          { time: "08:00", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "The Chapter Kyoto 享用早餐", lat: 35.012, lng: 135.768 },
+          { time: "09:30", dur: "2h30m", cat: "spot", title: "嵐山（渡月橋・竹林小徑）", desc: "冬日山水景致，視票券狀況搭配小火車", lat: 35.0116, lng: 135.6777 },
+          { time: "12:15", dur: "1h15m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "嵐山街區周邊餐廳", lat: 35.013, lng: 135.678 },
+          { time: "14:15", dur: "1h30m", cat: "spot", title: "金閣寺（鹿苑寺）", desc: "金箔舍利殿與鏡湖池倒影", lat: 35.0394, lng: 135.7292 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "返回京都市區用餐，早點休息準備七五三", lat: 35.012, lng: 135.768 }
+        ]
+      },
+      {
+        day: 4, date: "2026-12-22", label: "12/22", weekday: "二",
+        region: "京都・左京區（下鴨・出町柳）", theme: "七五三和服攝影紀行",
+        weather: "2°C～9°C（河畔風大）", transport: "步行＋短程計程車",
+        mascot: "kimono", stay: "The Chapter Kyoto（有洗衣機）",
+        routeNotes: [
+          "以井上吳服店為起點，與攝影師るる會合進行 4 小時隨行自然抓拍。",
+          "串聯下鴨神社、舊三井家下鴨別邸、鴨川三角洲跳石，轉場短程搭計程車。"
+        ],
+        items: [
+          { time: "07:45", dur: "45m", cat: "food", title: "飯店早餐", desc: "避免湯汁沾染衣物，建議簡單清爽進食", lat: 35.012, lng: 135.768 },
+          { time: "09:00", dur: "1h00m", cat: "spot", title: "井上吳服店（著裝準備）", desc: "已預約・請著微正式服裝與大領口保暖內搭", lat: 35.018, lng: 135.764, lock: true },
+          { time: "10:15", dur: "1h15m", cat: "spot", title: "下鴨神社（糺之森）", desc: "已預約攝影・4小時隨行抓拍（主場域）", lat: 35.0392, lng: 135.7730, lock: true },
+          { time: "11:40", dur: "1h00m", cat: "spot", title: "舊三井家下鴨別邸", desc: "大正風情宅邸與庭園，適合全家福與室內暖身", lat: 35.0315, lng: 135.7712, lock: true },
+          { time: "12:50", dur: "45m", cat: "spot", title: "鴨川三角洲跳石（荒神口一帶）", desc: "活潑水岸自然抓拍收尾", lat: 35.0297, lng: 135.7717, lock: true },
+          { time: "14:00", dur: "1h15m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "換裝完畢後好好補充能量", lat: 35.018, lng: 135.768 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／慶祝七五三）", desc: "晚間可安排飯店洗衣機做第一波清洗", lat: 35.012, lng: 135.768 }
+        ]
+      },
+      {
+        day: 5, date: "2026-12-23", label: "12/23", weekday: "三",
+        region: "京都南 → 宮津・伊根", theme: "自駕啟程・丹後海景與天橋立",
+        weather: "2°C～8°C（海邊濕冷風大）", transport: "ORIX 取車自駕（約 2h）",
+        mascot: "car", stay: "Yosaso Waterfront Inn（未標註洗衣機）",
+        routeNotes: [
+          "11:00 於 ORIX Rent-a-car Kyōto Minami 取車自駕，沿途必買泡麵與零食備用。",
+          "車程約 1h47m–2h（75.7 mi）北上抵達伊根灣與天橋立。",
+          "預計 16:00 入住 Yosaso Waterfront Inn 一泊二食。"
+        ],
+        items: [
+          { time: "08:00", dur: "1h00m", cat: "food", title: "飯店早餐與退房", desc: "The Chapter Kyoto 退房準備取車", lat: 35.012, lng: 135.768 },
+          { time: "11:00", dur: "2h00m", cat: "move", title: "ORIX 京都南取車 → 北上伊根", desc: "路上記得採買泡麵、零食；確認雪胎與 ETC", lat: 34.960, lng: 135.748, lock: true },
+          { time: "13:00", dur: "1h00m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "宮津或伊根周邊海鮮料理", lat: 35.561, lng: 135.195 },
+          { time: "14:00", dur: "45m", cat: "spot", title: "伊根灣遊覽船", desc: "海上欣賞舟屋群與餵食海鷗", lat: 35.6716, lng: 135.2845 },
+          { time: "15:00", dur: "1h00m", cat: "spot", title: "天橋立 Viewland & 傘松公園", desc: "欣賞日本三景天然沙洲", lat: 35.5582, lng: 135.1846 },
+          { time: "16:30", dur: "1h00m", cat: "stay", title: "Check-in｜Yosaso Waterfront Inn", desc: "海景日式旅館，預計一泊二食", lat: 35.673, lng: 135.285 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐（飯店一泊二食）", desc: "享受海港晚餐", lat: 35.673, lng: 135.285 }
+        ]
+      },
+      {
+        day: 6, date: "2026-12-24", label: "12/24", weekday: "四",
+        region: "伊根 → 滋賀・琵琶湖周邊", theme: "漁村晨光 × 琵琶湖畔巡禮",
+        weather: "1°C～8°C（湖畔風寒）", transport: "自駕（約 2h+／92.9 mi）",
+        mascot: "lake", stay: "Lake Biwa Marriott Hotel（有洗衣機）",
+        routeNotes: [
+          "10:00 退房後自駕約 2h05m 前往滋賀近江神宮。",
+          "沿湖串聯白鬚神社（琵琶湖 Valley 纜車與景觀台目前標示暫停營運）。"
+        ],
+        items: [
+          { time: "07:30", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "Yosaso Waterfront Inn 早餐", lat: 35.673, lng: 135.285 },
+          { time: "08:45", dur: "45m", cat: "spot", title: "伊根漁村海邊散步", desc: "清晨靜謐舟屋倒影", lat: 35.673, lng: 135.285 },
+          { time: "10:00", dur: "2h05m", cat: "move", title: "退房自駕 → 滋賀琵琶湖", desc: "約 92.9 mi，留意中途休息", lat: 35.033, lng: 135.853 },
+          { time: "12:15", dur: "1h00m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "大津或湖畔周邊用餐", lat: 35.033, lng: 135.853 },
+          { time: "13:30", dur: "1h00m", cat: "spot", title: "近江神宮", desc: "競技歌牌聖地與朱紅樓門", lat: 35.0336, lng: 135.8529 },
+          { time: "14:45", dur: "45m", cat: "spot", title: "白鬚神社（湖中鳥居）", desc: "留意前方國道車流，請由觀景台拍照", lat: 35.2743, lng: 136.0114 },
+          { time: "16:30", dur: "1h00m", cat: "stay", title: "Check-in｜Lake Biwa Marriott Hotel", desc: "有洗衣機・可做第二波衣物補給洗", lat: 35.1271, lng: 135.9437 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "飯店餐廳或周邊彈性用餐", lat: 35.1271, lng: 135.9437 }
+        ]
+      },
+      {
+        day: 7, date: "2026-12-25", label: "12/25", weekday: "五",
+        region: "滋賀 → 岐阜・飛驒高山", theme: "湖博 × 甜點莊園 → 山城溫泉",
+        weather: "1°C～8°C → 高山 -4°C～4°C", transport: "自駕（長途約 3h）",
+        mascot: "onsen", stay: "飛驒亭 花扇（未標註洗衣機）",
+        routeNotes: [
+          "上午走訪琵琶湖博物館與 La Collina 近江八幡。",
+          "午後長途自駕約 3 小時進入高山，建議先加油並查看 MLIT 道路情報。"
+        ],
+        items: [
+          { time: "07:30", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "Lake Biwa Marriott 早餐", lat: 35.1271, lng: 135.9437 },
+          { time: "09:30", dur: "1h30m", cat: "spot", title: "琵琶湖博物館", desc: "淡水魚水族隧道與化石互動展區", lat: 35.0744, lng: 135.9336 },
+          { time: "11:30", dur: "1h15m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "近江八幡周邊或甜點輕食", lat: 35.150, lng: 136.090 },
+          { time: "12:00", dur: "1h00m", cat: "spot", title: "La Collina 近江八幡", desc: "草皮建築甜點聚落與現烤年輪蛋糕", lat: 35.1506, lng: 136.0913 },
+          { time: "13:00", dur: "3h00m", cat: "move", title: "長途自駕 → 飛驒高山", desc: "傍晚氣溫驟降，厚羽絨與雪靴隨手備妥", lat: 36.153, lng: 137.260 },
+          { time: "16:00", dur: "1h00m", cat: "stay", title: "Check-in｜飛驒亭 花扇", desc: "溫泉宿一泊二食，泡湯暖身", lat: 36.1558, lng: 137.2655 },
+          { time: "18:00", dur: "1h30m", cat: "food", title: "晚餐（飯店一泊二食）", desc: "飛驒牛會席料理", lat: 36.1558, lng: 137.2655 }
+        ]
+      },
+      {
+        day: 8, date: "2026-12-26", label: "12/26", weekday: "六",
+        region: "飛驒高山・白川鄉 → 郡上", theme: "高山老街 × 白川合掌村冬景",
+        weather: "-5°C～3°C（降雪機率高）", transport: "自駕（高山→白川鄉約 45m）",
+        mascot: "snowhouse", stay: "Fairfield 郡上（有洗衣機）",
+        routeNotes: [
+          "11:00 退房後走訪宮川朝市與高山老街。",
+          "自駕約 45 分鐘（36 mi）赴白川鄉荻町城跡展望台，傍晚轉往郡上飯店。"
+        ],
+        items: [
+          { time: "08:00", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "飛驒亭 花扇早餐", lat: 36.1558, lng: 137.2655 },
+          { time: "09:30", dur: "1h30m", cat: "spot", title: "宮川朝市 & 高山老街", desc: "逛朝市買在地水果、嚐飛驒牛握壽司", lat: 36.1422, lng: 137.2587 },
+          { time: "11:30", dur: "1h00m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "高山老街在地小吃或定食", lat: 36.142, lng: 137.260 },
+          { time: "13:30", dur: "2h00m", cat: "spot", title: "白川鄉合掌村・荻町城跡展望台", desc: "必穿防水防滑雪靴，階梯慢行", lat: 36.2623, lng: 136.9059 },
+          { time: "17:00", dur: "1h00m", cat: "stay", title: "Check-in｜Fairfield Gifu Gujo", desc: "有洗衣機・雪地衣物清洗烘乾站", lat: 35.845, lng: 136.927 },
+          { time: "18:15", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "郡上周邊餐廳，晚間可搭配大和溫泉安樂莊", lat: 35.845, lng: 136.927 }
+        ]
+      },
+      {
+        day: 9, date: "2026-12-27", label: "12/27", weekday: "日",
+        region: "郡上 → 犬山 → 名古屋", theme: "國寶犬山城 → 還車進市區",
+        weather: "1°C～9°C（乾冷有風）", transport: "自駕約 1h → 18:30 前還車",
+        mascot: "castle", stay: "TIAD, Autograph Collection（未標註洗衣機）",
+        routeNotes: [
+          "11:00 左右出發自駕約 1 小時前往犬山城與三光稻荷神社。",
+          "18:30 前加滿油於 Orix Rent-a-car Nagoya Sasashima Live 還車。"
+        ],
+        items: [
+          { time: "08:30", dur: "1h00m", cat: "food", title: "飯店早餐（自理／周邊）", desc: "Fairfield 郡上退房準備", lat: 35.845, lng: 136.927 },
+          { time: "11:00", dur: "1h00m", cat: "move", title: "自駕前往犬山", desc: "留意沿線山區早晚路面結冰", lat: 35.388, lng: 136.939 },
+          { time: "12:00", dur: "1h00m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "犬山城下町邊走邊吃", lat: 35.385, lng: 136.940 },
+          { time: "13:15", dur: "1h45m", cat: "spot", title: "犬山城 & 三光稻荷神社", desc: "國寶木造天守閣（需脫鞋備厚襪）與粉紅愛心繪馬", lat: 35.3884, lng: 136.9391 },
+          { time: "17:30", dur: "1h00m", cat: "move", title: "名古屋笹島 ORIX 還車", desc: "18:30 前完成還車與檢查 ETC 明細", lat: 35.162, lng: 136.885, lock: true },
+          { time: "19:00", dur: "1h00m", cat: "stay", title: "Check-in｜TIAD, Autograph Collection", desc: "榮區高質感連泊飯店（2 晚）", lat: 35.1645, lng: 136.9088 },
+          { time: "19:30", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "榮區周邊慶祝平安完駕", lat: 35.168, lng: 136.908 }
+        ]
+      },
+      {
+        day: 10, date: "2026-12-28", label: "12/28", weekday: "一",
+        region: "名古屋（丸之內・榮）", theme: "名古屋城與都會散策",
+        weather: "1°C～9°C（室內外溫差大）", transport: "名古屋市營地鐵／步行",
+        mascot: "city", stay: "TIAD, Autograph Collection（未標註洗衣機）",
+        routeNotes: ["全天使用名古屋市營地鐵與步行，節奏輕鬆適合採買與休息。"],
+        items: [
+          { time: "08:30", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "TIAD 飯店早餐", lat: 35.1645, lng: 136.9088 },
+          { time: "10:00", dur: "2h00m", cat: "spot", title: "名古屋城（本丸御殿）", desc: "重點欣賞修復完成的金碧障壁畫與金鯱", lat: 35.1856, lng: 136.8991 },
+          { time: "12:15", dur: "1h15m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "金シャチ橫丁或榮區餐廳", lat: 35.183, lng: 136.900 },
+          { time: "16:30", dur: "1h30m", cat: "spot", title: "Oasis 21（綠洲 21）", desc: "水之宇宙船夜景與周邊採買", lat: 35.1708, lng: 136.9094 },
+          { time: "18:30", dur: "1h30m", cat: "food", title: "晚餐時間（待訂／自由覓食）", desc: "名古屋味噌豬排／鰻魚飯／手羽先", lat: 35.170, lng: 136.908 }
+        ]
+      },
+      {
+        day: 11, date: "2026-12-29", label: "12/29", weekday: "二",
+        region: "名古屋 → 中部國際機場（NGO）", theme: "神社祈福 × 溜冰收心 → 返台",
+        weather: "2°C～10°C（冰場偏冷）", transport: "地鐵／計程車＋μSKY 機場線",
+        mascot: "skate", stay: "返台（JX839 19:40–22:15）",
+        routeNotes: [
+          "市區串聯熱田神宮、大須觀音與 Nagoya Sports Center 滑冰。",
+          "16:00 視需求延後退房，搭乘 μSKY 前往中部國際機場 NGO。"
+        ],
+        items: [
+          { time: "08:00", dur: "1h00m", cat: "food", title: "飯店早餐", desc: "TIAD 飯店早餐", lat: 35.1645, lng: 136.9088 },
+          { time: "09:30", dur: "1h15m", cat: "spot", title: "熱田神宮", desc: "千年樟樹環繞，祈求全家平安", lat: 35.1258, lng: 136.9084 },
+          { time: "11:00", dur: "1h15m", cat: "spot", title: "大須觀音 & 商店街", desc: "參拜與最後伴手禮採買", lat: 35.1597, lng: 136.8994 },
+          { time: "12:15", dur: "1h00m", cat: "food", title: "午餐時間（待訂／自由覓食）", desc: "大須商店街在地小吃", lat: 35.160, lng: 136.901 },
+          { time: "13:30", dur: "1h45m", cat: "spot", title: "Nagoya Sports Center（滑冰）", desc: "場館內偏冷，自備長褲、厚襪與手套", lat: 35.1628, lng: 136.8980 },
+          { time: "16:30", dur: "45m", cat: "move", title: "μSKY / 機場線 → NGO 機場", desc: "預留退稅、託運與安檢時間", lat: 34.8584, lng: 136.8054 },
+          { time: "19:40", dur: "2h35m", cat: "move", title: "星宇 JX839 名古屋 → 台北桃園", desc: "22:15 返抵 TPE", lat: 34.8584, lng: 136.8054, lock: true }
+        ]
+      }
+    ];
+
+    const EXPENSES = [
+      { cat: "move", label: "交通與機票", name: "機票、HARUKA、ORIX 租車、油資 ETC（估算）", jpy: 320000, status: "待確認" },
+      { cat: "stay", label: "住宿", name: "10 晚飯店與溫泉旅館（估算）", jpy: 480000, status: "待確認" },
+      { cat: "food", label: "餐飲", name: "每日午晚餐與點心（不含飯店已含早晚餐）", jpy: 120000, status: "待確認" },
+      { cat: "spot", label: "景點與攝影", name: "七五三和服攝影、門票、遊覽船與滑冰（估算）", jpy: 140000, status: "待確認" }
+    ];
+
+    const PACKING_CATS = [
+      { title: "證件與金融", color: "yellow", items: ["護照（效期6個月以上）", "台灣駕照正本＋日文譯本", "旅平險／不便險保單", "信用卡、日幣現金、Suica/ICOCA"] },
+      { title: "保暖與雪地穿搭", color: "water", items: ["防風防水羽絨外套", "防水防滑雪靴（高山／白川鄉）", "發熱衣褲（大領口留給12/22和服）", "毛帽、防水手套、圍巾、厚襪"] },
+      { title: "七五三拍攝專用", color: "coral", items: ["不沾手小零食（軟糖／小饅頭）", "吸管水壺", "毛絨拖鞋（草履替換）", "貼式暖暖包、披肩"] },
+      { title: "親子與日常清潔", color: "bamboo", items: ["個人常備藥與退熱貼", "保濕乳液、護唇膏、口罩", "折疊傘／輕便雨衣", "旅行洗衣精與洗衣袋（搭配洗衣機飯店）"] },
+      { title: "3C 與導航設備", color: "lavender", items: ["行動電源與充電線", "車充與手機車架（自駕導航）", "日本上網卡／eSIM", "相機與備用記憶卡"] },
+      { title: "其他備品", color: "apricot", items: ["摺疊購物袋", "夾鏈袋／防潮袋", "眼鏡／備用隱形眼鏡", "牙刷組（部分環保旅宿不主動提供）"] }
+    ];
+
+    let currentDayIndex = 0;
+    let currentView = "day";
+    let showBudget = false;
+    let map, layerGroup;
+    let routeCollapsed = false;
+
+    const SPOT_IMAGES = {
+  "清水寺": "https://itin-dev.wanderlogstatic.com/freeImage/bH4KgBDxgdHYvQkaLo24Lf8T70mVYDra",
+  "伏見稻荷大社": "https://itin-dev.wanderlogstatic.com/freeImage/KeVG3r4CczmVnX4HpI2ZhT7sBJlHXRCr",
+  "京都鐵道博物館": "https://itin-dev.wanderlogstatic.com/freeImage/lWIlcp9mZEn82RAisFfRQ9WDl0JTLHvc",
+  "嵐山（渡月橋・竹林小徑）": "https://itin-dev.wanderlogstatic.com/freeImage/rvybMpGZYuxKFFX6gJYVMrmOVJRQlw3o",
+  "金閣寺（鹿苑寺）": "https://itin-dev.wanderlogstatic.com/freeImage/jxne4KuLDh939oK5svSpy89PmJ7LLMXv",
+  "下鴨神社（糺之森）": "https://itin-dev.wanderlogstatic.com/freeImage/Qpfr1VKhRbIgT7uObmr2P0ZLLeqgYe6Y",
+  "舊三井家下鴨別邸": "https://itin-dev.wanderlogstatic.com/freeImage/gWb9yI0oDdIpqsS0S2JueEDKcVoUU5pD",
+  "鴨川三角洲跳石（荒神口一帶）": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Kamogawa_Delta_stepping_stones.jpg/320px-Kamogawa_Delta_stepping_stones.jpg",
+  "伊根灣遊覽船": "https://itin-dev.wanderlogstatic.com/freeImage/O4LeRoGkuQFJkeDdGPKXBJdJy4QjqZ4a",
+  "天橋立 Viewland & 傘松公園": "https://itin-dev.wanderlogstatic.com/freeImage/G8LZEy8alS7otJ4gZwwVMJQJQaljeX3t",
+  "伊根漁村海邊散步": "https://itin-dev.wanderlogstatic.com/freeImage/EbpxHU5BFRJMrjAKrhvTZmBsJnBaXEQI",
+  "近江神宮": "https://itin-dev.wanderlogstatic.com/freeImage/KlZDefsFvRJiwIjN7gaoHycrWYHceqap",
+  "白鬚神社（湖中鳥居）": "https://itin-dev.wanderlogstatic.com/freeImage/9WVl0aP7nAr1yTsZRWvZGuzrzotwCivU",
+  "琵琶湖博物館": "https://itin-dev.wanderlogstatic.com/freeImage/K4VJQQtg8aV1zMPUrp4AVR00STbjTqfN",
+  "La Collina 近江八幡": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/La_Collina_Omihachiman_2016.jpg/320px-La_Collina_Omihachiman_2016.jpg",
+  "宮川朝市 & 高山老街": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Takayama_Sanmachi_2014.jpg/320px-Takayama_Sanmachi_2014.jpg",
+  "白川鄉合掌村・荻町城跡展望台": "https://itin-dev.wanderlogstatic.com/freeImage/u7so5QDuCOtL6n3Y0UdLKxcwh6Xe0Wt7",
+  "犬山城 & 三光稻荷神社": "https://itin-dev.wanderlogstatic.com/freeImage/uCdwMByFeHa2Put1YI1EossOQ1gdmocE",
+  "名古屋城（本丸御殿）": "https://itin-dev.wanderlogstatic.com/freeImage/qQdpM66ePSL4yFfDpmQWJiVjoHnDX5CT",
+  "Oasis 21（綠洲 21）": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Oasis_21_Nagoya_2013.jpg/320px-Oasis_21_Nagoya_2013.jpg",
+  "熱田神宮": "https://itin-dev.wanderlogstatic.com/freeImage/0BPviQpEJu1LCxsJSOWAeWxXUzb6Bui5",
+  "大須觀音 & 商店街": "https://itin-dev.wanderlogstatic.com/freeImage/7eDeU8PnXHE4RqfG9iPtZv3woyIXbA8v"
+};
+
+    const CAT_COLORS = { spot: "#F6D27A", food: "#F2A497", stay: "#A8D3E6", move: "#B9DAA5" };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function initOverview() {
+      const stayBody = document.getElementById("stayTableBody");
+      stayBody.innerHTML = STAYS.map(s => `
+        <tr>
+          <td><strong>${s.range}</strong></td>
+          <td>${s.name}</td>
+          <td>${s.region}</td>
+          <td>${s.hasWasher ? '<span class="badge badge-washer">🧺 有洗衣機</span>' : '<span class="badge badge-no">未標註</span>'}</td>
+          <td>${s.note}</td>
+        </tr>
+      `).join("");
+
+      const daysBody = document.getElementById("overviewDaysBody");
+      daysBody.innerHTML = TRIP_DAYS.map((d, idx) => `
+        <tr>
+          <td><strong>D${d.day}</strong>｜${d.label} (${d.weekday})</td>
+          <td>${d.region}</td>
+          <td>${d.theme}</td>
+          <td>${d.transport}</td>
+          <td>${d.weather}</td>
+          <td><button class="jump-btn" data-jump-day="${idx}">查看當日</button></td>
+        </tr>
+      `).join("");
+
+      daysBody.querySelectorAll("[data-jump-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-jump-day"));
+          switchTab("planner");
+          selectDay(idx, true);
+        });
+      });
+
+      const totalItems = TRIP_DAYS.reduce((acc, d) => acc + d.items.length, 0);
+      document.getElementById("spotCountPill").textContent = `📌 共 ${totalItems} 個行程項目`;
+    }
+
+    function initMap() {
+      map = L.map("mapContainer", { zoomControl: true }).setView([35.2, 136.3], 8);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        maxZoom: 18
+      }).addTo(map);
+      layerGroup = L.layerGroup().addTo(map);
+      renderMapForDay(currentDayIndex, true);
+    }
+
+    function renderMapForDay(idx, fitAll) {
+      if (!map) return;
+      layerGroup.clearLayers();
+      const d = TRIP_DAYS[idx];
+      const pts = d.items.filter(it => it.lat && it.lng);
+      const latlngs = pts.map(p => [p.lat, p.lng]);
+
+      if (latlngs.length > 1) {
+        L.polyline(latlngs, {
+          color: d.day >= 5 && d.day <= 9 ? "#3A9B80" : "#4678C5",
+          weight: 4,
+          opacity: 0.85,
+          dashArray: d.day >= 5 && d.day <= 9 ? null : "6,6"
+        }).addTo(layerGroup);
+      }
+
+      pts.forEach((p, i) => {
+        const tag = i === 0 ? "A" : (i === pts.length - 1 ? "B" : String(i + 1));
+        const bg = CAT_COLORS[p.cat] || "#FFFFFF";
+        const icon = L.divIcon({
+          className: "custom-pin",
+          html: `<div style="background:${bg};border:2.5px solid #3E3A39;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:1px 1px 0 #3E3A39;">${tag}</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+        L.marker([p.lat, p.lng], { icon })
+          .bindPopup(`<strong>${p.time} ${p.title}</strong><br>${p.desc}`)
+          .addTo(layerGroup);
+      });
+
+      if (fitAll && latlngs.length > 0) {
+        map.fitBounds(latlngs, { padding: [36, 36], maxZoom: 13 });
+      }
+
+      document.getElementById("mapStatusText").textContent = `D${d.day}｜${d.region}（共 ${pts.length} 個地標）`;
+      const gmapsCoords = latlngs.map(ll => `${ll[0]},${ll[1]}`);
+      const origin = gmapsCoords[0] || "";
+      const dest = gmapsCoords[gmapsCoords.length - 1] || "";
+      const waypoints = gmapsCoords.slice(1, -1).join("|");
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${waypoints ? "&waypoints=" + encodeURIComponent(waypoints) : ""}`;
+      document.getElementById("gmapsExternalLink").href = url;
+    }
+
+    function initDatesTrack() {
+      const track = document.getElementById("datesTrack");
+      TRIP_DAYS.forEach((d, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "date-chip" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<div>D${d.day}</div><div>${d.label}</div>`;
+        btn.addEventListener("click", () => selectDay(idx, true));
+        track.appendChild(btn);
+      });
+      updateMascotPosition(0, false);
+    }
+
+    function updateMascotPosition(idx, animate) {
+      const mascot = document.getElementById("slidingMascot");
+      const chips = document.querySelectorAll(".date-chip");
+      if (!chips[idx]) return;
+      const chip = chips[idx];
+      const left = chip.offsetLeft + (chip.offsetWidth / 2) - 20;
+      mascot.innerHTML = MASCOT_SVGS[TRIP_DAYS[idx].mascot] || MASCOT_SVGS.plane;
+      mascot.style.transform = `translateX(${left}px)`;
+      if (animate) {
+        mascot.classList.remove("hop");
+        void mascot.offsetWidth;
+        mascot.classList.add("hop");
+      }
+    }
+
+    function selectDay(idx, animate = true) {
+      currentDayIndex = idx;
+      document.querySelectorAll(".date-chip").forEach((c, i) => c.classList.toggle("active", i === idx));
+      updateMascotPosition(idx, animate);
+      renderDayView();
+      renderWeekView();
+      renderMapForDay(idx, true);
+    }
+
+    function renderDayView() {
+      const d = TRIP_DAYS[currentDayIndex];
+      document.getElementById("timelineIntro").innerHTML = `
+        <div>
+          <p class="day-title">DAY ${d.day}｜${d.label}（${d.weekday}）${d.theme}</p>
+          <div style="font-size:0.86rem;opacity:0.85;">📍 ${d.region}　｜　🏨 ${d.stay}</div>
+        </div>
+        <div class="day-tags">
+          <span class="meta-pill">🌡️ ${d.weather}</span>
+          <span class="meta-pill">🚗 ${d.transport}</span>
+        </div>
+      `;
+
+      document.getElementById("dayViewWrap").innerHTML = d.items.map(it => {
+        const imgUrl = it.img || SPOT_IMAGES[it.title] || "";
+        const thumbHtml = imgUrl ? `<img class="spot-thumb" src="${imgUrl}" alt="${it.title}" loading="lazy" onerror="this.style.display='none'" />` : "";
+        return `
+          <div class="timeline-card cat-${it.cat}" data-lat="${it.lat || ""}" data-lng="${it.lng || ""}">
+            <div class="timeline-card-inner">
+              <div class="timeline-card-content">
+                <div class="card-top">
+                  <span class="card-time">${it.time}（${it.dur}）</span>
+                  <span>${it.lock ? '<span class="badge badge-lock">🔒 已預約／鎖定</span>' : ''}</span>
+                </div>
+                <div class="card-title">${it.title}</div>
+                <p class="card-desc">${it.desc}</p>
+              </div>
+              ${thumbHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".timeline-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const lat = parseFloat(card.dataset.lat);
+          const lng = parseFloat(card.dataset.lng);
+          if (map && !isNaN(lat) && !isNaN(lng)) {
+            map.setView([lat, lng], 14, { animate: true });
+          }
+        });
+      });
+
+      document.getElementById("routeListBody").innerHTML = d.routeNotes.map(n => `
+        <div class="route-item">${n}</div>
+      `).join("");
+    }
+
+    function renderWeekView() {
+      document.getElementById("weekViewWrap").innerHTML = TRIP_DAYS.map((d, idx) => `
+        <div class="week-col ${idx === currentDayIndex ? 'active' : ''}" data-widx="${idx}">
+          <div class="week-col-head">D${d.day} ${d.label}（${d.weekday}）</div>
+          ${d.items.map(it => `<div class="week-mini-item cat-${it.cat}">${it.time} ${it.title}</div>`).join("")}
+        </div>
+      `).join("");
+      document.querySelectorAll(".week-col").forEach(col => {
+        col.addEventListener("click", () => {
+          const i = Number(col.dataset.widx);
+          setViewMode("day");
+          selectDay(i, true);
+        });
+      });
+    }
+
+    function setViewMode(mode) {
+      currentView = mode;
+      document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
+      document.getElementById("dayViewWrap").style.display = mode === "day" ? "block" : "none";
+      document.getElementById("weekViewWrap").style.display = mode === "week" ? "grid" : "none";
+    }
+
+    function initExpenses() {
+      const totalJpy = EXPENSES.reduce((s, e) => s + e.jpy, 0);
+      const totalTwd = Math.round(totalJpy * JPY_TO_TWD);
+
+      document.getElementById("expenseTableBody").innerHTML = EXPENSES.map(e => `
+        <tr>
+          <td><span class="badge" style="background:${CAT_COLORS[e.cat]}">${e.label}</span></td>
+          <td>${e.name}</td>
+          <td>¥${e.jpy.toLocaleString()}</td>
+          <td>NT$${Math.round(e.jpy * JPY_TO_TWD).toLocaleString()}</td>
+          <td><span class="badge badge-est">${e.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("expenseTotalJpy").textContent = `¥${totalJpy.toLocaleString()}`;
+      document.getElementById("expenseTotalTwd").textContent = `NT$${totalTwd.toLocaleString()}`;
+
+      // SVG Pie
+      const svg = document.getElementById("expensePie");
+      let startAngle = -Math.PI / 2;
+      const r = 90;
+      svg.innerHTML = EXPENSES.map(e => {
+        const slice = (e.jpy / totalJpy) * Math.PI * 2;
+        const endAngle = startAngle + slice;
+        const x1 = Math.cos(startAngle) * r, y1 = Math.sin(startAngle) * r;
+        const x2 = Math.cos(endAngle) * r, y2 = Math.sin(endAngle) * r;
+        const largeArc = slice > Math.PI ? 1 : 0;
+        const path = `<path d="M 0 0 L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${CAT_COLORS[e.cat]}" stroke="#3E3A39" stroke-width="3"/>`;
+        startAngle = endAngle;
+        return path;
+      }).join("");
+
+      document.getElementById("expenseLegend").innerHTML = EXPENSES.map(e => `
+        <div class="legend-item">
+          <span><span class="legend-dot" style="background:${CAT_COLORS[e.cat]}"></span>${e.label}</span>
+          <strong>${Math.round((e.jpy / totalJpy) * 100)}%</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("budgetToggleBtn").addEventListener("click", () => {
+        showBudget = !showBudget;
+        document.getElementById("budgetSummaryText").textContent = showBudget
+          ? `約 NT$${totalTwd.toLocaleString()}（估算）`
+          : "總花費已隱藏";
+      });
+    }
+
+    function initPacking() {
+      const saved = JSON.parse(localStorage.getItem("trip753_packing") || "{}");
+      const grid = document.getElementById("packingGrid");
+      const searchEl = document.getElementById("packSearch");
+      const filterEl = document.getElementById("packFilter");
+
+      function render() {
+        const q = searchEl.value.trim().toLowerCase();
+        const f = filterEl.value;
+        let total = 0, done = 0;
+
+        grid.innerHTML = PACKING_CATS.map((cat, ci) => {
+          const rows = cat.items.map((item, ii) => {
+            const key = `${ci}-${ii}`;
+            const checked = !!saved[key];
+            total++;
+            if (checked) done++;
+            if (q && !item.toLowerCase().includes(q)) return "";
+            if (f === "todo" && checked) return "";
+            if (f === "done" && !checked) return "";
+            return `
+              <label class="pack-item ${checked ? 'done' : ''}">
+                <input type="checkbox" data-key="${key}" ${checked ? "checked" : ""} />
+                <span>${item}</span>
+              </label>
+            `;
+          }).join("");
+          return `
+            <div class="panel-box">
+              <div class="panel-head ${cat.color}">${cat.title}</div>
+              <div class="panel-body">${rows || '<div style="font-size:0.85rem;opacity:0.6;">無符合項目</div>'}</div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("input[type=checkbox]").forEach(cb => {
+          cb.addEventListener("change", () => {
+            saved[cb.dataset.key] = cb.checked;
+            localStorage.setItem("trip753_packing", JSON.stringify(saved));
+            render();
+          });
+        });
+
+        document.getElementById("packProgressText").textContent = `已完成 ${done} / ${total}`;
+        document.getElementById("packProgressBar").style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+      }
+
+      searchEl.addEventListener("input", render);
+      filterEl.addEventListener("change", render);
+      render();
+    }
+
+    function exportICS() {
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//753 Family Trip//ZH-TW",
+        "CALSCALE:GREGORIAN",
+        "X-WR-TIMEZONE:Asia/Tokyo"
+      ];
+      TRIP_DAYS.forEach(d => {
+        const ymd = d.date.replace(/-/g, "");
+        d.items.forEach((it, idx) => {
+          const hhmm = it.time.replace(":", "");
+          lines.push("BEGIN:VEVENT");
+          lines.push(`UID:753-d${d.day}-${idx}@trip.local`);
+          lines.push(`DTSTART;TZID=Asia/Tokyo:${ymd}T${hhmm}00`);
+          lines.push(`SUMMARY:${it.title}`);
+          lines.push(`DESCRIPTION:${it.desc}`);
+          lines.push(`LOCATION:${d.region}`);
+          lines.push("END:VEVENT");
+        });
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "2026-753-japan-trip.ics";
+      a.click();
+      showToast("已下載 .ICS 行事曆檔案");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabId));
+      document.querySelectorAll(".page-section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      if (tabId === "planner" && map) {
+        setTimeout(() => {
+          map.invalidateSize();
+          renderMapForDay(currentDayIndex, true);
+          updateMascotPosition(currentDayIndex, false);
+        }, 120);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initOverview();
+      initDatesTrack();
+      initMap();
+      renderDayView();
+      renderWeekView();
+      initExpenses();
+      initPacking();
+
+      document.querySelectorAll(".nav-tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+      document.querySelectorAll(".view-btn").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.view)));
+
+      document.getElementById("previewroute").addEventListener("click", () => renderMapForDay(currentDayIndex, true));
+      document.getElementById("fit").addEventListener("click", () => renderMapForDay(currentDayIndex, true));
+      document.getElementById("routeToggleHead").addEventListener("click", () => {
+        routeCollapsed = !routeCollapsed;
+        document.getElementById("routeListBody").classList.toggle("collapsed", routeCollapsed);
+        document.getElementById("routeToggleIcon").textContent = routeCollapsed ? "▸" : "▾";
+      });
+
+      const fabBtn = document.getElementById("fabBtn");
+      const fabMenu = document.getElementById("fabMenu");
+      fabBtn.addEventListener("click", () => {
+        fabBtn.classList.toggle("open");
+        fabMenu.classList.toggle("open");
+      });
+      document.getElementById("exportIcsBtn").addEventListener("click", () => { exportICS(); fabBtn.click(); });
+      document.getElementById("copyShareBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText("2026 歲末冬戀・日本七五三家族紀念之旅（12/19–12/29）：https://wanderlog.com/view/txbrpgyoap/七五三/shared");
+        showToast("已複製行程分享資訊");
+        fabBtn.click();
+      });
+      document.getElementById("printBtn").addEventListener("click", () => { window.print(); fabBtn.click(); });
+
+      window.addEventListener("resize", () => updateMascotPosition(currentDayIndex, false));
+    });
+  </script>
+</body>
+</html>
